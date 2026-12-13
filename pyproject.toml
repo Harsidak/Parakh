@@ -1,0 +1,17 @@
+[project]
+name = "parakh"
+version = "0.1.0"
+description = "Parakh: evaluations for language models and agents"
+readme = "README.md"
+authors = [
+    { name = "Harsidak Singh Banwait", email = "99236522+Harsidak@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+parakh = "parakh:main"
+
+[build-system]
+requires = ["uv_build>=0.12.18,<0.13.0"]
+build-backend = "uv_build"
