@@ -1,17 +1,138 @@
+# Parakh: evaluations for AI agents that the agents cannot rig.
+# Tooling is uv only:  uv sync  /  uv run pytest  /  uv run ruff check  /  uv run pyrefly check  /  uv run mypy
+
+# ---------------------------------------------------------------------------
+# Package metadata (PEP 621). This is what PyPI shows.
+# ---------------------------------------------------------------------------
 [project]
 name = "parakh"
 version = "0.1.0"
-description = "Parakh: evaluations for language models and agents"
+description = "Evaluations for AI agents that the agents cannot rig: sealed eval packs, and an audit of agent-written evals."
 readme = "README.md"
-authors = [
-    { name = "Harsidak Singh Banwait", email = "99236522+Harsidak@users.noreply.github.com" }
-]
 requires-python = ">=3.12"
+authors = [
+    { name = "Harsidak Singh Banwait", email = "99236522+Harsidak@users.noreply.github.com" },
+]
+maintainers = [
+    { name = "Harsidak Singh Banwait", email = "99236522+Harsidak@users.noreply.github.com" },
+]
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = [
+    "evaluation",
+    "evals",
+    "llm",
+    "ai-agents",
+    "reward-hacking",
+    "mutation-testing",
+    "property-based-testing",
+    "benchmark",
+    "testing",
+]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+
+# Runtime dependencies stay empty until the Phase 2 design says what the core needs.
+# Goal: the core installs with zero or very few dependencies.
 dependencies = []
+
+# Optional features, installed as  pip install "parakh[judge]"  etc.
+# Filled in during Phase 3-5; listed now so the names are reserved in the plan.
+[project.optional-dependencies]
+# judge = []      # LLM-as-judge with a calibration set
+# mutation = []   # mutation testing of agent-written evals
+
+[project.urls]
+Homepage = "https://github.com/Harsidak/Parakh"
+Repository = "https://github.com/Harsidak/Parakh"
+Issues = "https://github.com/Harsidak/Parakh/issues"
+Changelog = "https://github.com/Harsidak/Parakh/blob/main/CHANGELOG.md"
 
 [project.scripts]
 parakh = "parakh:main"
 
+# ---------------------------------------------------------------------------
+# Development dependencies (PEP 735). Never shipped to users; uv installs
+# the "dev" group by default on `uv sync`.
+# ---------------------------------------------------------------------------
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "hypothesis>=6.120",   # property-based tests; also a candidate for edge-case generation
+    "ruff>=0.8",
+    "mypy>=1.13",      # type checker your users most likely run; final check before release
+    "pyrefly>=1.5",    # fast, spec-strict type checker for day-to-day work
+]
+
+# ---------------------------------------------------------------------------
+# Build backend
+# ---------------------------------------------------------------------------
 [build-system]
 requires = ["uv_build>=0.12.18,<0.13.0"]
 build-backend = "uv_build"
+
+# ---------------------------------------------------------------------------
+# Tool configuration
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import sorting
+    "B",        # bugbear: likely bugs
+    "UP",       # pyupgrade: modern syntax
+    "SIM",      # simplifications
+    "RUF",      # ruff-specific
+    "PT",       # pytest style
+    "S",        # bandit: security (matters for a library that runs untrusted agent code)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]   # assert is how tests work
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+# An "expected failure" that suddenly passes is an error, not a silent pass.
+# For an anti-rigging library, a test must never pass by accident.
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+files = ["src", "tests"]
+
+# Pyrefly runs alongside mypy, not instead of it: Pyrefly for speed and spec
+# conformance, mypy so the published types also work for mypy users.
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+python-version = "3.12"
+
+[tool.coverage.run]
+source = ["parakh"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]

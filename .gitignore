@@ -1,6 +1,42 @@
-.venv/
-.idea/
-.ruff_cache/
+# Python bytecode
 __pycache__/
 *.py[cod]
+
+# Virtual environment (uv recreates it from uv.lock)
+.venv/
+
+# Build output
+dist/
+build/
+*.egg-info/
+
+# Test, lint and type-check caches
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Experiment and benchmark run output (results are summarised in Lab/)
+runs/
+*.log
+
+# Secrets: never commit real keys. A .env.example with dummy values is fine.
 .env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI agent workspace (private: instructions, memory, change log)
+.agents/
+.claude/settings.local.json
+CLAUDE.local.md
